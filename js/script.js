@@ -1,68 +1,79 @@
-// Scroll Reveal Animation Logic
-const revealElements = document.querySelectorAll('.reveal');
+// --- Typing Effect ---
+const typedTextSpan = document.getElementById("hero-typed-text");
+const textArray = ["Mobile Developer.", "Java Expert.", "Electronic Engineer.", "UI/UX Designer."];
+const typingDelay = 100;
+const erasingDelay = 50;
+const newTextDelay = 2000;
+let textArrayIndex = 0;
+let charIndex = 0;
 
-const revealOnScroll = () => {
-  const windowHeight = window.innerHeight;
-  const elementVisible = 100;
+function type() {
+  if (charIndex < textArray[textArrayIndex].length) {
+    typedTextSpan.textContent += textArray[textArrayIndex].charAt(charIndex);
+    charIndex++;
+    setTimeout(type, typingDelay);
+  } else {
+    setTimeout(erase, newTextDelay);
+  }
+}
+
+function erase() {
+  if (charIndex > 0) {
+    typedTextSpan.textContent = textArray[textArrayIndex].substring(0, charIndex - 1);
+    charIndex--;
+    setTimeout(erase, erasingDelay);
+  } else {
+    textArrayIndex++;
+    if (textArrayIndex >= textArray.length) textArrayIndex = 0;
+    setTimeout(type, typingDelay + 500);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  if (textArray.length) setTimeout(type, newTextDelay + 250);
+});
+
+// --- Projects Carousel ---
+const track = document.getElementById('carousel-track');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+
+if (track && prevBtn && nextBtn) {
+  let currentIndex = 0;
   
-  revealElements.forEach(el => {
-    const elementTop = el.getBoundingClientRect().top;
-    if (elementTop < windowHeight - elementVisible) {
-      el.classList.add('active');
-    }
-  });
-};
+  const updateCarousel = () => {
+    // Assuming 2 cards shown at once roughly, or 1 card on mobile
+    const cardWidth = track.children[0].getBoundingClientRect().width;
+    const gap = 32; // 2rem gap
+    track.style.transform = `translateX(-${currentIndex * (cardWidth + gap)}px)`;
+  };
 
-window.addEventListener('scroll', revealOnScroll);
-revealOnScroll(); // Trigger on load
-
-// Highlight Active Nav Link
-const sections = document.querySelectorAll('section');
-const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(section => {
-    const sectionTop = section.offsetTop;
-    if (scrollY >= sectionTop - 150) {
-      current = section.getAttribute('id');
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < track.children.length - 1) {
+      currentIndex++;
+      updateCarousel();
     }
   });
 
-  navLinks.forEach(link => {
-    link.classList.remove('active');
-    if (link.getAttribute('href').includes(current)) {
-      link.classList.add('active');
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      updateCarousel();
+    }
+  });
+
+  window.addEventListener('resize', updateCarousel);
+}
+
+// --- Smooth Scrolling ---
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({
+        behavior: 'smooth'
+      });
     }
   });
 });
-
-// Simple Contact Form submission mock
-const contactForm = document.querySelector('.contact-form');
-if (contactForm) {
-  contactForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const btn = contactForm.querySelector('button[type="submit"]');
-    const originalText = btn.textContent;
-    btn.textContent = 'Sending...';
-    btn.style.opacity = '0.7';
-    
-    // Simulate an API call
-    setTimeout(() => {
-      btn.textContent = 'Message Sent!';
-      btn.style.background = 'var(--accent)';
-      btn.style.color = '#000';
-      btn.style.borderColor = 'var(--accent)';
-      btn.style.opacity = '1';
-      contactForm.reset();
-      
-      // Reset button after 3 seconds
-      setTimeout(() => {
-        btn.textContent = originalText;
-        btn.style.background = 'transparent';
-        btn.style.color = 'var(--text)';
-        btn.style.borderColor = 'var(--border-hover)';
-      }, 3000);
-    }, 1500);
-  });
-}
